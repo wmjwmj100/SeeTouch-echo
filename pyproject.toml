@@ -40,7 +40,7 @@ seetouch = "seetouch.cli.main:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["seetouch*"]
-exclude = ["tests*", "scripts*", "runs*"]
+exclude = ["tests*", "scripts*", "runs*", "docs*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -53,6 +53,7 @@ addopts = "-ra"
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+extend-exclude = ["docs"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F"]
