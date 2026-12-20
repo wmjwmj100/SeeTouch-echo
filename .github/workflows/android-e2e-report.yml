@@ -35,7 +35,4 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
-            cd android
-            ./gradlew --no-daemon connectedDebugAndroidTest \
-              -Pandroid.testInstrumentationRunnerArguments.class=com.seetouch.app.MemoryR27InstrumentedTest \
-              -Pandroid.testInstrumentationRunnerArguments.r27Fixture=empty
+            (cd android && chmod +x gradlew && ./gradlew --no-daemon connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.seetouch.app.MemoryR27InstrumentedTest -Pandroid.testInstrumentationRunnerArguments.r27Fixture=empty)
