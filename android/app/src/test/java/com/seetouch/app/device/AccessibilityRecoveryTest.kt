@@ -31,6 +31,19 @@ class AccessibilityRecoveryTest {
         assertNull(accessibilityConnectionNotice(granted = false, connected = false))
     }
 
+    @Test fun recoveryErrorKeepsGrantedButDisconnectedOutOfRevokedCopy() {
+        val message = accessibilityRecoveryError(granted = true, connected = false)!!
+        assertTrue(message.contains("关闭再开启"))
+        assertFalse(message.contains("清除"))
+        assertNull(accessibilityRecoveryError(granted = true, connected = true))
+        assertEquals(
+            "请先在权限中心重新开启无障碍服务。",
+            accessibilityRecoveryError(granted = false, connected = false),
+        )
+        // 系统授权仍有效时，撤销横幅不能出现（F-04 误报修复的核心不变量）。
+        assertNull(accessibilityRevokedNotice(AccessibilityGrantState.GRANTED))
+    }
+
     @Test fun revokedNoticeOnlyShowsForRevokedState() {
         val notice = accessibilityRevokedNotice(AccessibilityGrantState.REVOKED)
         assertNotNull(notice)

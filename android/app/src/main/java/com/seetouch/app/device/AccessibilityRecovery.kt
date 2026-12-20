@@ -49,6 +49,17 @@ fun accessibilityConnectionNotice(granted: Boolean, connected: Boolean): String?
 }
 
 /**
+ * 恢复任务时对“无障碍未连接”的统一提示：
+ * 授权还在 → 让用户关闭再开启开关；授权真的没了 → 才提示去权限中心开启。
+ * 这条路径不允许把“已授权但服务未连接”说成“授权被清除”。
+ */
+fun accessibilityRecoveryError(granted: Boolean, connected: Boolean): String? = when {
+    connected -> null
+    granted -> accessibilityConnectionNotice(granted = true, connected = false)
+    else -> "请先在权限中心重新开启无障碍服务。"
+}
+
+/**
  * 把本应用组件合并进 Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES。
  *
  * 系统用冒号分隔的 ComponentName 列表保存已启用的无障碍服务；恢复时必须保留
