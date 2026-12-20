@@ -31,7 +31,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.chaquo.python.Python
+import com.seetouch.app.device.AccessibilityStatus
 import com.seetouch.app.device.SeeTouchAccessibilityService
+import com.seetouch.app.device.accessibilityConnectionNotice
 import com.seetouch.app.settings.AppSettings
 import com.seetouch.app.history.HistoryClient
 import com.seetouch.app.task.RecoveryCandidate
@@ -147,7 +149,11 @@ fun RecoveryScreen(settings: AppSettings, onBack: () -> Unit) {
             TextButton(enabled = instruction.isNotBlank() && !TaskController.isRunning, onClick = {
                 error = when {
                     settings.connectionError() != null -> "请先在设置中完成模型配置。"
-                    SeeTouchAccessibilityService.instance == null -> "请先在权限中心重新开启无障碍服务。"
+                    SeeTouchAccessibilityService.instance == null ->
+                        if (AccessibilityStatus.isGranted(context))
+                            accessibilityConnectionNotice(granted = true, connected = false)
+                                ?: "无障碍开关已开启，但服务尚未连接。请到系统设置关闭再开启。"
+                        else "请先在权限中心重新开启无障碍服务。"
                     else -> null
                 }
                 if (error == null) {

@@ -22,6 +22,15 @@ class AccessibilityRecoveryTest {
             accessibilityGrantState(everGranted = false, granted = false))
     }
 
+    @Test fun connectionNoticeTellsUserToReopenWhenGrantedButDisconnected() {
+        val notice = accessibilityConnectionNotice(granted = true, connected = false)
+        assertNotNull(notice)
+        assertTrue(notice!!.contains("开关已开启"))
+        assertTrue(notice.contains("关闭再开启"))
+        assertNull(accessibilityConnectionNotice(granted = true, connected = true))
+        assertNull(accessibilityConnectionNotice(granted = false, connected = false))
+    }
+
     @Test fun revokedNoticeOnlyShowsForRevokedState() {
         val notice = accessibilityRevokedNotice(AccessibilityGrantState.REVOKED)
         assertNotNull(notice)

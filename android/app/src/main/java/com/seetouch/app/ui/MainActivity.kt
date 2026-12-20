@@ -678,7 +678,10 @@ private fun TaskScreen(
     val accessibilityState = remember(resumeVersion, statusTick) {
         AccessibilityStatus.state(context)
     }
-    val accessibilityReady = accessibilityState == AccessibilityGrantState.GRANTED
+    val accessibilityConnected = remember(resumeVersion, statusTick) {
+        SeeTouchAccessibilityService.instance != null
+    }
+    val accessibilityReady = accessibilityState == AccessibilityGrantState.GRANTED && accessibilityConnected
     val networkAvailable = remember(resumeVersion) { isNetworkAvailable(context) }
     val configured = settings.connectionError() == null
     val active = state.workerActive
@@ -692,7 +695,10 @@ private fun TaskScreen(
             inputError != null -> warning = inputError
             TaskController.isRunning -> warning = "已有任务正在进行，请先终止当前任务"
             !configured -> warning = "请先在设置中完成模型配置"
-            !accessibilityReady -> warning = "请先在权限中心开启无障碍服务"
+            !accessibilityReady -> warning =
+                if (accessibilityState == AccessibilityGrantState.GRANTED)
+                    "无障碍开关已开启，但服务尚未连接，请到系统设置关闭再开启“使用 SeeTouch”"
+                else "请先在权限中心开启无障碍服务"
             !isNetworkAvailable(context) -> warning = "当前网络不可用，请连接网络后再试"
             else -> {
                 val submitted = instruction.trim()
@@ -774,6 +780,7 @@ private fun TaskScreen(
                 item {
                     SetupAlert(configured, accessibilityReady,
                         accessibilityState == AccessibilityGrantState.REVOKED,
+                        accessibilityState == AccessibilityGrantState.GRANTED && !accessibilityConnected,
                         networkAvailable, onOpenSettings, onOpenPermissions) {
                         context.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
                     }
@@ -957,6 +964,7 @@ private fun SetupAlert(
     configured: Boolean,
     accessibilityReady: Boolean,
     accessibilityRevoked: Boolean,
+    accessibilityDisconnected: Boolean,
     networkAvailable: Boolean,
     onOpenSettings: () -> Unit,
     onOpenPermissions: () -> Unit,
@@ -970,6 +978,7 @@ private fun SetupAlert(
                 !configured && !accessibilityReady -> "请先配置模型服务并开启无障碍服务。"
                 !configured -> "请先完成模型服务配置。"
                 accessibilityRevoked -> "无障碍授权被系统清除，请用上方提示一键恢复，或到权限中心重新开启。"
+                accessibilityDisconnected -> "无障碍开关已开启，但服务尚未连接。请到系统设置关闭再开启“使用 SeeTouch”，然后返回点刷新。"
                 !accessibilityReady -> "请先开启无障碍服务，我才能替你操作手机。"
                 else -> "当前网络不可用，请连接网络后再试。"
             },

@@ -39,6 +39,16 @@ fun accessibilityRevokedNotice(state: AccessibilityGrantState): String? = when (
 }
 
 /**
+ * 开关仍开着、但系统没有把服务连到当前进程时，要提示“关闭再开启”，
+ * 不能误报成授权被清除（r27 F-04）。
+ */
+fun accessibilityConnectionNotice(granted: Boolean, connected: Boolean): String? = when {
+    connected -> null
+    granted -> "无障碍开关已开启，但服务尚未连接。请到系统设置关闭再开启“使用 SeeTouch”，然后返回点刷新。"
+    else -> null
+}
+
+/**
  * 把本应用组件合并进 Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES。
  *
  * 系统用冒号分隔的 ComponentName 列表保存已启用的无障碍服务；恢复时必须保留
